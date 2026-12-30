@@ -1,41 +1,34 @@
-# Linux PC Diagnostics
+# linux-pc-diagnostics
 
-Cross-platform Python and Bash hardware triage toolkit for quick IT support and PC refurbishment checks. Built for inspecting newly acquired or repaired desktops and laptops (Debian/Ubuntu Linux and Windows).
+Quick cross-platform triage script for checking OS info, CPU cores, free RAM, disk thresholds, and basic DNS resolution. I wrote it while setting up and checking second-hand Linux/Debian and Windows machines.
 
-Zero third-party Python dependencies.
+## Quick start
 
-## What It Checks
-
-- Operating system, kernel/release, architecture, Python version
-- Logical CPU core count
-- Total and available RAM (`/proc/meminfo` on Linux, `GlobalMemoryStatusEx` via `ctypes` on Windows)
-- Disk capacity and free-space percentage with configurable warning threshold
-- Local hostname and optional DNS resolution check
-- Overall health status (`ok` or `warn`) reflected in the process exit code
-
-## Usage
-
-Python CLI (works on Linux and Windows):
+Requires Python 3.10 or newer. No external packages needed.
 
 ```bash
-python src/sys_check.py --format markdown
-python src/sys_check.py --format json --min-free-disk-pct 15
-python src/sys_check.py --dns-host example.com
+python3 src/sys_check.py --dns-host example.com
+python3 src/sys_check.py --disk / --min-free-disk-pct 15 --format json
 ```
 
-Bash quick check (Debian / Ubuntu):
+Exit code is `0` when all checks pass and `1` when any threshold or DNS warning triggers.
+
+On Debian/Ubuntu, `scripts/linux_quickcheck.sh` also runs basic shell commands (`uname`, `free`, `df`, `ip`).
+
+## Project layout
+
+- `src/diagnostics/checks.py`: memory (`/proc/meminfo` or Win32 API), disk usage, DNS check, and warning evaluation.
+- `src/diagnostics/report.py`: Markdown formatter.
+- `src/sys_check.py`: CLI entry point.
+- `scripts/linux_quickcheck.sh`: quick Bash checklist for Linux.
+- `tests/test_sys_check.py`: `unittest` checks.
+
+## Running tests
 
 ```bash
-bash scripts/linux_quickcheck.sh
+python3 -m unittest discover -s tests -v
 ```
 
-## Exit Codes
+## Known limitations
 
-- `0`: All checked thresholds passed
-- `1`: One or more warnings detected (low free disk space or failed DNS check)
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
+- Does not read SMART disk health or CPU temperatures yet (those usually need `smartctl` / `lm-sensors` and root access on Linux).
